@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10111a">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>츠쿠요미 BPM 시각적으로 보기</title>
+<style>
+:root{color-scheme:dark;--bg:#10111a;--text:#f5f4ff;--muted:#9699ae;--accent:#b5ff6d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#28203e 0%,var(--bg) 53%);color:var(--text);font-family:"Noto Sans KR",sans-serif;display:grid;place-items:center;padding:24px}
+main{width:min(760px,100%)}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.16em;font-weight:800}
+.lang-label{margin-left:auto;color:var(--muted);font-size:12px}
+.lang-select{background:#202231;border:1px solid #393c50;border-radius:8px;color:var(--text);padding:7px 10px;font:inherit;font-size:12px;font-weight:400}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:0 0 26px}
+.heading h1{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:0;letter-spacing:-.055em}
+.heading p{color:var(--muted);margin:10px 0 0;font-size:15px}
+.badge{border:1px solid #444159;color:#c9c4dc;padding:8px 12px;border-radius:99px;font-size:12px;white-space:nowrap}
+.card{background:linear-gradient(145deg,#1c1e2c,#171925);border:1px solid #2c2e40;border-radius:24px;padding:clamp(20px,5vw,36px);box-shadow:0 24px 90px #0005}
+.section{margin-bottom:24px}
+.label{font-size:13px;font-weight:700;color:#c2c4d5;display:block;margin-bottom:12px}
+.upload{display:flex;align-items:center;gap:14px;padding:16px;border:1px dashed #45475c;border-radius:14px;background:#11131d}
+.file-input{position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%);overflow:hidden}
+.file-button{display:inline-block;background:#50515a;color:#fff;padding:8px 12px;border-radius:5px;font-size:13px;font-weight:400;cursor:pointer}
+.file-button:hover{filter:brightness(1.1)}
+.file-button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9d7bff;outline-offset:3px}
+.filename{color:#c5c7d7;font-size:12px;margin:10px 2px 0;overflow-wrap:anywhere}
+.source-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0}
+.source-row input{min-width:0;background:#202231;border:1px solid #393c50;border-radius:8px;color:var(--text);padding:11px;font:inherit}
+.source-row button{border:0;border-radius:8px;padding:0 15px;background:#9d7bff;color:#fff;font-weight:700;cursor:pointer}
+.youtube-wrap{margin:14px 0 22px;aspect-ratio:16/9;min-height:200px;border-radius:13px;overflow:hidden;background:#08090e}
+.youtube-wrap iframe{width:100%;height:100%;border:0}
+audio{display:none}
+.audio-tools{margin:14px 0 22px;padding:14px;border:1px solid #2f3244;background:#141621;border-radius:13px}
+.seek-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.seek-row input,.volume-row input{width:100%;accent-color:var(--accent);cursor:pointer}
+.volume-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:12px}
+.volume-row input{max-width:180px;justify-self:end}
+.preset-setting{margin-bottom:18px}
+.preset-setting select{width:100%;font-weight:300!important}
+.preset-setting select option{font-weight:300!important}
+.tempo-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tempo{display:flex;align-items:baseline;gap:9px}
+.tempo input{width:125px;background:transparent;border:0;color:var(--text);font-size:52px;font-weight:800;letter-spacing:-.06em;outline:none;text-align:right;font-variant-numeric:tabular-nums}
+.tempo span{color:var(--muted);font-size:14px;font-weight:700}
+.slider{width:100%;margin:12px 0 0;accent-color:var(--accent);height:5px;cursor:pointer}
+.range{display:flex;justify-content:space-between;color:#777a90;font-size:11px;margin-top:5px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.setting{border:1px solid #2f3244;background:#141621;border-radius:13px;padding:13px}
+.setting label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+.setting select,.setting input{font-weight:400;width:100%;background:#202231;border:1px solid #393c50;border-radius:8px;color:var(--text);padding:10px;font:inherit}
+.setting select{font-weight:400!important}
+.setting select option{font-weight:400!important}
+.setting input[type=number]{font-variant-numeric:tabular-nums}
+.visual{margin:25px 0;background:#11131d;border:1px solid #292b3b;border-radius:18px;padding:22px 20px}
+.visual-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:18px}
+.sequence{display:grid;grid-template-columns:repeat(var(--beats,4),minmax(0,1fr));gap:clamp(7px,2.5vw,16px);width:min(100%,520px);margin:0 auto}
+.mark{aspect-ratio:1;display:grid;place-items:center;border-radius:13px;background:#272a39;color:#999caf;font-size:clamp(28px,6vw,48px);font-weight:500;line-height:1;transition:transform .1s,background .1s,color .1s,box-shadow .1s}
+.mark.accent{background:#39422e;color:var(--accent)}
+.mark.active{background:#44495d;color:#fff;transform:scale(1.04)}
+.mark.active.accent{background:#648c3e;color:#fff;box-shadow:0 0 24px #b5ff6d55}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.play{border:0;background:var(--accent);color:#171b11;font-weight:750;font-size:15px;padding:15px 25px;border-radius:14px;cursor:pointer;min-width:145px}
+.hint{color:var(--muted);font-size:12px;line-height:1.6;text-align:right}
+
+@media(max-width:520px){body{padding:18px 14px}.heading{align-items:start}.badge{display:none}.visual{padding:18px 12px}.mark{border-radius:9px}.controls{align-items:flex-start;flex-direction:column}.hint{text-align:left}.settings{gap:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+/* Keep the song selector placeholder and every song option at normal weight. */
+#bpmPreset,#bpmPreset option{font-weight:400!important;font-family:inherit!important;font-style:normal!important}
+.preset-control{position:relative}
+#bpmPreset.is-placeholder{color:transparent!important}
+#presetPlaceholder{position:absolute;left:16px;top:50%;transform:translateY(-50%);z-index:1;color:#f2f1ff;font-size:inherit;font-weight:400!important;font-family:inherit;font-style:normal;line-height:1.4;pointer-events:none}
+#bpmPreset.is-placeholder:open{color:var(--text)!important}
+.preset-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.preset-top-row>label{margin:0}
+.sort-control{display:flex;align-items:center;gap:8px}
+.setting .sort-control label{display:inline;color:var(--muted);font-size:11px;margin:0;white-space:nowrap}
+.setting .sort-control select{width:auto;min-width:104px;padding:6px 8px;font-size:12px}.guide-open{border:1px solid #393c50;border-radius:999px;background:transparent;color:var(--text);padding:7px 11px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.guide-open:hover,.guide-close:hover{border-color:#9d7bff;color:#fff}
+.guide-overlay{position:fixed;inset:0;z-index:1000;background:rgba(7,8,14,.78);display:grid;place-items:center;padding:16px}
+.guide-overlay[hidden]{display:none}
+.guide-dialog{width:min(760px,100%);max-height:min(86vh,900px);overflow:auto;background:#191b28;border:1px solid #34374a;border-radius:20px;padding:22px 26px;color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.guide-header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:12px}
+.guide-header h2{margin:0;font-size:21px;line-height:1.3}
+.guide-close{flex:none;width:36px;height:36px;border:1px solid #393c50;border-radius:50%;background:#222433;color:var(--text);font-size:23px;line-height:1;cursor:pointer}
+#guideItems{margin:0;padding-left:24px;color:#d4d6e3;font-size:14px;line-height:1.65}
+#guideItems li{padding-left:4px;margin:0 0 9px}
+#guideItems li:last-child{margin-bottom:0}
+@media(max-width:600px){.guide-dialog{padding:18px 18px}.guide-header h2{font-size:18px}#guideItems{font-size:13px}}</style>
+</head>
+<body>
+<main>
+<div class="topbar"><div class="eyebrow" id="brand"></div><label class="lang-label" for="language" id="languageLabel"></label><select class="lang-select" id="language" aria-label="언어"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select><button class="guide-open" id="guideOpen" type="button"></button></div>
+<header class="heading"><div><h1 id="headline"></h1><p id="subtitle"></p></div><div class="badge" id="badge"></div></header>
+<section class="card" id="card">
+<div class="section">
+<label class="label" for="file" id="uploadLabel"></label>
+<div class="upload"><input class="file-input" id="file" type="file" accept="audio/*"><label class="file-button" id="fileButton" for="file"></label></div>
+<div class="filename" id="filename"></div>
+<div class="source-row"><input id="youtubeUrl" type="url"><button id="loadYoutube" type="button"></button></div>
+<audio id="track" preload="auto"></audio>
+<div class="youtube-wrap" id="youtubeWrap" hidden><div id="youtubePlayer"></div></div>
+</div>
+<div class="audio-tools" id="audioTools" hidden>
+<div class="seek-row"><span id="currentTime">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="duration">0:00</span></div>
+<div class="volume-row"><label for="volume" id="volumeLabel"></label><input id="volume" type="range" min="0" max="1" value="0.8" step="0.01"><span id="volumeValue">80%</span></div>
+</div>
+<div class="setting preset-setting"><div class="preset-top-row"><label for="bpmPreset" id="presetLabel"></label><div class="sort-control"><label for="songSort" id="songSortLabel"></label><select id="songSort"><option value="bpm">BPM순</option><option value="name">이름순</option></select></div></div><div class="preset-control"><span id="presetPlaceholder" aria-hidden="true" hidden></span><select id="bpmPreset"></select></div></div>
+<div class="tempo-row"><label class="label" for="bpm" id="fastLabel">BPM</label><div class="tempo"><input id="bpm" type="number" min="0" max="240" value="120" inputmode="numeric"><span>BPM</span></div></div>
+<input class="slider" id="slider" type="range" min="0" max="240" value="120"><div class="range"><span>0</span><span>240</span></div>
+<div class="settings">
+<div class="setting"><label for="meter" id="meterLabelText"></label><select id="meter"><option>2/2</option><option>3/2</option><option>4/2</option><option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>6/4</option><option>7/4</option><option>2/9</option><option>3/8</option><option>6/8</option><option>7/8</option><option>9/8</option><option>12/8</option></select></div>
+<div class="setting"><label for="beatUnit" id="beatUnitLabel"></label><select id="beatUnit"><option value="1" selected></option><option value="1.5"></option></select></div>
+<div class="setting"><label for="offset" id="offsetLabel"></label><input id="offset" type="number" min="0" step="0.1" value="0"></div>
+</div>
+<div class="visual"><div class="visual-top"><span id="meterDisplay"></span><span id="status"></span></div><div class="sequence" id="sequence" aria-hidden="true"></div></div>
+<div class="controls"><button class="play" id="play" type="button"></button><div class="hint" id="hint"></div></div>
+</section>
+
+</main><div class="guide-overlay" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><section class="guide-dialog"><header class="guide-header"><h2 id="guideTitle"></h2><button class="guide-close" id="guideClose" type="button" aria-label="Close">×</button></header><ol id="guideItems"></ol></section></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),ui=$('language'),file=$('file'),track=$('track'),bpm=$('bpm'),slider=$('slider'),meter=$('meter'),beatUnit=$('beatUnit'),offset=$('offset'),playButton=$('play'),status=$('status'),sequence=$('sequence'),meterDisplay=$('meterDisplay'),seek=$('seek'),volume=$('volume'),audioTools=$('audioTools'),youtubeWrap=$('youtubeWrap');
+const songs=[['백야',80],['봄다운 말',92],['추악',95],['해질녘의 노을빛, 티끌과 꽃다발',95],['꽃처럼 지다',102],['그것을 우리는 신이라고 불러',122],['쏙독새',125],['죽음보다 아름다운',125],['세상을 걷는 법',125],['삭일 feat.요시노',125],['이런 목숨이 없었다면',126],['살아갈 실마리',126],['와명선조',132],['화창한 가을',132],['이프',135],['칸타레',135],['네크로폴리스',136],['한낮의 달빛',140],['달이 차오르다',140],['절대영도',145],['누군가의 심장이 될 수 있다면',145],['칼미아',155],['박명',156],['마음이 타오르다',170],['메이데이',172],['내러티브',172],['역전극',172],['신세계로부터',180],['도화',184],['밤에 쪽빛',185],['꿈인 줄 알았다면',185],['새벽녘의 라즐리',200],['사랑이기에',200],['구세주',206],['결여된 심상',185],['회상',185],['달빛이 사라질 때까지',84],['고양이와 백합',95],['꽃에는 비를, 너에겐 노래를',120]];
+const songTitles={
+'이런 목숨이 없었다면':{en:'If there is not such a life',ja:'こんな命がなければ'},
+'네크로폴리스':{en:'Nekropolis',ja:'ネクロポリス'},
+'신세계로부터':{en:'From the new world',ja:'新世界から'},
+'한낮의 달빛':{en:'Moonlight at midday',ja:'真昼の月明かり'},
+'절대영도':{en:'Absolute zero',ja:'絶対零度'},
+'칼미아':{en:'Kalmia',ja:'カルミア'},
+'밤에 쪽빛':{en:'Blue',ja:'夜に藍'},
+'살아갈 실마리':{en:'Reason for existence',ja:'生きるよすが'},
+'메이데이':{en:'Mayday',ja:'メデ'},
+'쏙독새':{en:'Nightjar',ja:'ヨダカ'},
+'이프':{en:'IF',ja:'イフ'},
+'와명선조':{en:'Noisy Rainy',ja:'アメイセンソウ'},
+'백야':{en:'White Nights',ja:'白夜'},
+'달이 차오르다':{en:'Sing The Moon',ja:'月が満ちる'},
+'추악':{en:'In my views, this world is',ja:'醜悪'},
+'해질녘의 노을빛, 티끌과 꽃다발':{en:'Dusk and madder, dust and flower',ja:'暮れに茜、芥と花束'},
+'역전극':{en:'Gyakutengeki',ja:'逆転劇'},
+'구세주':{en:'Kyuseisyu',ja:'救世主'},
+'꿈인 줄 알았다면':{en:'If I knew It Was A Dream',ja:'夢と知りせば'},
+'꽃처럼 지다':{en:'Scatter like Flowers',ja:'花と散る'},
+'봄다운 말':{en:'Spring Words',ja:'春めくことば'},
+'도화':{en:'Ignition',ja:'導火'},
+'죽음보다 아름다운':{en:'Bliss Than Death',ja:'死よりうるわし'},
+'화창한 가을':{en:'Falling Leaves',ja:'秋うらら'},
+'내러티브':{en:'Narrative',ja:'ナラティブ'},
+'그것을 우리는 신이라고 불러':{en:'We call it the deity',ja:'それを僕らは神様と呼ぶ'},
+'새벽녘의 라즐리':{en:'Azure',ja:'夜明けのラズリ'},
+'마음이 타오르다':{en:'Ablaze',ja:'心燃ゆ'},
+'박명':{en:'Ephemeral',ja:'ハクメイ'},
+'세상을 걷는 법':{en:'Through the World',ja:'世界の歩き方'},
+'삭일 feat.요시노':{en:'Sakujitsu feat. Yoshino',ja:'朔日 feat. 吉乃'},
+'사랑이기에':{en:'Aigayueni',ja:'愛がゆえに'},
+'고양이와 백합':{en:'Cat and Lily',ja:'猫とユリ'},
+'꽃에는 비를, 너에겐 노래를':{en:'Rain to a flower, song to you',ja:'花に雨を、君に歌を'},
+'칸타레':{en:'Cantare',ja:'カンターレ'},
+'누군가의 심장이 될 수 있다면':{en:'I want to be your heart',ja:'だれかの心臓になれたなら'},
+'결여된 심상':{en:'Crescent',ja:'欠けた心象'},
+'회상':{en:'Recall',ja:'廻想'},
+'달빛이 사라질 때까지':{en:'Until the moonlight dissapears',ja:'月灯りの消ゆまで'}
+};
+const copy={
+ko:{brand:'박자 시각화',title:'츠쿠요미 BPM<br>시각적으로 보기',subtitle:'음악을 올리고 BPM과 박자표를 설정하세요.',badge:'박마다 한 칸 · 마디 강박 표시',card:'음악 박자 맞추기',upload:'음악 파일',fileButton:'파일 선택',filePrompt:'오디오 파일 또는 YouTube 링크를 선택하세요.',youtubePlaceholder:'YouTube 링크 붙여넣기',load:'링크 불러오기',seek:'음악 재생 위치',volume:'음량',preset:'츠쿠요미 곡 BPM',choose:'곡 선택',songSort:'정렬',sortBpm:'BPM순',sortName:'이름순',fast:'BPM',bpmAria:'분당 박자 수',slider:'BPM 조절',meter:'박자표',beatUnit:'BPM 기준 음표',quarter:'4분음표',dotted:'점4분음표',offset:'곡 시작점 (초)',offsetAria:'재생 시작 위치 (초)',ready:'대기 중',playing:'재생 중',paused:'일시 정지',play:'▶　재생 시작',stop:'Ⅱ　정지',hint:'첫 칸은 마디의 강박입니다.<br>시작 위치를 조절해 곡과 맞춰보세요.',foot:'음원 파일은 바로 열어 사용할 수 있습니다. YouTube 재생은 open-site.bat으로 localhost에서 실행해 주세요. 음원 파일은 앞부분의 무음과 박자 간격을 분석해 시작점과 추정 BPM을 제안합니다. 자동 분석값은 직접 조정할 수 있어요.',analyzing:'곡 시작점과 BPM 분석 중…',sourceNeeded:'음원 파일 또는 YouTube 링크를 먼저 선택하세요',bpmRequired:'BPM을 설정한 뒤 재생하세요',badLink:'유효한 YouTube 링크를 입력하세요',apiLoading:'YouTube 플레이어를 불러오는 중입니다',videoLoading:'YouTube 영상 불러오는 중',videoReady:'YouTube 준비 완료 · BPM과 시작점은 직접 설정하세요',videoReadyMatched:'필요 시 시작점은 직접 설정해야 합니다.',playError:'재생할 수 없습니다',analysisError:'시작점 분석 불가 · 0초부터 재생',originError:'YouTube 재생을 위해 open-site.bat으로 실행해 주세요',embedError:'이 영상은 임베드 재생이 제한되어 있습니다',youtubeError:'YouTube 영상을 재생할 수 없습니다',startFound:'곡 시작점 {offset}초 · 추정 BPM {bpm}',startNoBpm:'곡 시작점 {offset}초 감지 · BPM 추정 불가',meterSuffix:' 박 기준',timeBasis:'박'},
+en:{brand:'TEMPO VISUALIZER',title:'Tsukuyomi BPM<br>Visualizer',subtitle:'Add a track and set its BPM and time signature.',badge:'One tile per beat · bar downbeat marked',card:'Music beat matching',upload:'Audio file',fileButton:'Choose file',filePrompt:'Choose an audio file or paste a YouTube link.',youtubePlaceholder:'Paste a YouTube link',load:'Load link',seek:'Playback position',volume:'Volume',preset:'Tsukuyomi Song BPM',choose:'Choose a song',songSort:'Sort',sortBpm:'BPM order',sortName:'Alphabetical',fast:'BPM',bpmAria:'Beats per minute',slider:'Adjust BPM',meter:'Time signature',beatUnit:'BPM note value',quarter:'Quarter note',dotted:'Dotted quarter note',offset:'Track start (sec)',offsetAria:'Playback start position (seconds)',ready:'Ready',playing:'Playing',paused:'Paused',play:'▶　Play',stop:'Ⅱ　Stop',hint:'The first beat marks the start of each bar.<br>Adjust the start position to match the track.',foot:'Audio files can be opened directly. For YouTube playback, run open-site.bat to serve this page on localhost. For audio files, the page estimates the start point and BPM; you can adjust both.',analyzing:'Analyzing the track start and BPM…',sourceNeeded:'Choose an audio file or YouTube link first',bpmRequired:'Set a BPM before playback',badLink:'Enter a valid YouTube link',apiLoading:'Loading the YouTube player',videoLoading:'Loading YouTube video',youtubeVideo:'YouTube video',videoReady:'YouTube ready · Set BPM and start point manually',videoReadyMatched:'Adjust the start point manually if needed.',playError:'Unable to play this media',analysisError:'Could not analyze start point · starting at 0s',originError:'Run open-site.bat to enable YouTube playback',embedError:'This video does not allow embedded playback',youtubeError:'Unable to play this YouTube video',startFound:'Start point {offset}s · estimated BPM {bpm}',startNoBpm:'Start point {offset}s detected · BPM could not be estimated',meterSuffix:' beat basis',timeBasis:'beat'},
+ja:{brand:'テンポビジュアライザー',title:'月詠み BPM<br>ビジュアライザー',subtitle:'音源を選び、BPMと拍子を設定してください。',badge:'1拍につき1マス · 小節の頭を強調',card:'音楽の拍合わせ',upload:'音声ファイル',fileButton:'ファイルを選択',filePrompt:'音声ファイルを選ぶか、YouTubeリンクを貼り付けてください。',youtubePlaceholder:'YouTubeリンクを貼り付け',load:'リンクを読み込む',seek:'再生位置',volume:'音量',preset:'月詠み楽曲 BPM',choose:'曲を選択',songSort:'並び順',sortBpm:'BPM順',sortName:'曲名順',fast:'BPM',bpmAria:'1分あたりの拍数',slider:'BPMを調整',meter:'拍子',beatUnit:'BPMの音符単位',quarter:'4分音符',dotted:'付点4分音符',offset:'曲の開始位置（秒）',offsetAria:'再生開始位置（秒）',ready:'待機中',playing:'再生中',paused:'一時停止',play:'▶　再生開始',stop:'Ⅱ　停止',hint:'最初のマスが小節の頭です。<br>開始位置を調整して曲に合わせてください。',foot:'音声ファイルはそのまま開いて使えます。YouTube再生にはopen-site.batを実行し、localhostで開いてください。音声の無音部分と拍の間隔から開始位置と推定BPMを提案します。値は手動で調整できます。',analyzing:'開始位置とBPMを分析中…',sourceNeeded:'音声ファイルまたはYouTubeリンクを選択してください',bpmRequired:'再生前にBPMを設定してください',badLink:'有効なYouTubeリンクを入力してください',apiLoading:'YouTubeプレーヤーを読み込み中です',videoLoading:'YouTube動画を読み込み中',youtubeVideo:'YouTube動画',videoReady:'YouTube準備完了 · BPMと開始位置を設定してください',videoReadyMatched:'必要に応じて開始位置を手動で設定してください。',playError:'再生できません',analysisError:'開始位置を分析できません · 0秒から再生',originError:'YouTube再生にはopen-site.batを実行してください',embedError:'この動画は埋め込み再生できません',youtubeError:'YouTube動画を再生できません',startFound:'開始位置 {offset}秒 · 推定BPM {bpm}',startNoBpm:'開始位置 {offset}秒を検出 · BPMは推定できませんでした',meterSuffix:'拍基準',timeBasis:'拍'}
+};
+const guideCopy={
+ko:{title:"사용 안내",open:"안내",close:"안내 닫기",items:[
+"음원 파일을 선택하거나 YouTube 링크를 입력해 곡을 불러옵니다. YouTube는 임베드 플레이어로 재생합니다.",
+"음원 파일을 선택하면 앞부분의 무음과 박자 간격을 분석해 시작점과 추정 BPM을 제안합니다. 최소한의 자동 추정치라 정확하지 않을 수 있습니다. YouTube 링크에서는 이 기능을 제공하지 않습니다.",
+"츠쿠요미 곡의 경우, 공식 유튜브 링크를 사용하면 해당 곡의 BPM이 자동 선택됩니다.",
+"유튜브 링크가 츠쿠요미 곡이 아닌 경우, BPM은 0으로 자동 설정되며 직접 BPM을 입력해야 합니다.",
+"이 사이트는 공신력 있는 자료가 아니며 정확하지 않을 수 있습니다. 참고와 재미를 위해 Codex를 통해 작성되었습니다.",
+"사이트 이름은 '츠쿠요미 BPM 시각적으로 보기'지만, 츠쿠요미 전용 기능은 곡별 BPM 선택뿐입니다. 다른 곡에도 사용할 수 있지만 해당 곡의 BPM을 별도로 알고 있어야 합니다.",
+"제공되는 건 BPM 정보밖에 없긴 하지만, 필요한 경우의 저작권 및 권리는 모두 츠쿠요미에 있습니다."
+]},
+en:{title:"About this site",open:"Guide",close:"Close guide",items:[
+"Load a track by selecting an audio file or entering a YouTube link. YouTube videos play through an embedded player.",
+"For an audio file, the site analyzes initial silence and beat intervals to suggest a start point and estimated BPM. This is a basic estimate and may be inaccurate. This feature is not available for YouTube links.",
+"For Tsukuyomi songs, the official YouTube link automatically selects the BPM for that song.",
+"If the YouTube link is not for a Tsukuyomi song, BPM is automatically set to 0, and you must enter the BPM yourself.",
+"This site is not an authoritative source and may be inaccurate. It was made with Codex for reference and entertainment only.",
+"Although the site is called 'Tsukuyomi BPM Visualizer,' its Tsukuyomi-specific feature is only the per-song BPM preset. It can also be used with other songs, but you need to know their BPM separately.",
+"Although the site provides only BPM information, any applicable copyrights and rights belong to Tsukuyomi."
+]},
+ja:{title:"ご利用案内",open:"案内",close:"案内を閉じる",items:[
+"音声ファイルを選択するか、YouTubeリンクを入力して曲を読み込みます。YouTubeは埋め込みプレーヤーで再生します。",
+"音声ファイルを選択すると、冒頭の無音と拍の間隔を分析し、開始位置と推定BPMを提案します。簡易的な推定のため正確でない場合があります。YouTubeリンクではこの機能を利用できません。",
+"月詠みの楽曲の場合、公式YouTubeリンクを使用すると、その楽曲のBPMが自動で選択されます。",
+"YouTubeリンクが月詠みの楽曲ではない場合、BPMは自動的に0に設定され、BPMを手動で入力する必要があります。",
+"このサイトは公的な情報源ではなく、正確でない可能性があります。参考・娯楽目的でCodexを通じて作成されました。",
+"サイト名は「月詠み BPM ビジュアライザー」ですが、月詠み専用の機能は楽曲ごとのBPMプリセットのみです。他の楽曲にも使えますが、その曲のBPMを別途知っている必要があります。",
+"提供されるのはBPM情報のみですが、必要となる著作権および権利はすべて月詠みに帰属します。"
+]}
+};
+let locale='ko',source=null,objectUrl=null,timer=null,running=false,lastBeat=-1,audioContext=null,youtubePlayer=null,youtubeReady=false,pendingVideoId=null;
+function tr(key){return copy[locale][key]||copy.ko[key]||key}
+function setStatus(key,params={}){let s=tr(key);for(const[k,v]of Object.entries(params))s=s.replace('{'+k+'}',String(v));status.textContent=s;status.dataset.key=key}
+function updateMeterDisplay(){const unit=beatUnit.options[beatUnit.selectedIndex].text;meterDisplay.textContent=meter.value+' · '+unit+tr('meterSuffix')}
+function getDefaultLanguage(){const language=(navigator.languages&&navigator.languages[0]||navigator.language||'en').toLowerCase();return language.startsWith('ko')?'ko':language.startsWith('ja')?'ja':'en'}
+function renderGuide(){const data=guideCopy[locale];$('guideTitle').textContent=data.title;$('guideOpen').textContent=data.open;$('guideClose').setAttribute('aria-label',data.close);$('guideItems').replaceChildren(...data.items.map(text=>{const item=document.createElement('li');item.textContent=text;return item}))}function applyLanguage(value){locale=value;ui.value=value;document.documentElement.lang=value;renderGuide();const d=copy[value];document.title=value==='ko'?'츠쿠요미 BPM 시각적으로 보기':value==='en'?'Tsukuyomi BPM Visualizer':'月詠み BPM ビジュアライザー';$('brand').textContent=d.brand;$('languageLabel').textContent=d.language||({ko:'언어',en:'Language',ja:'言語'}[value]);$('headline').innerHTML=d.title;$('subtitle').textContent=d.subtitle;$('badge').textContent=d.badge;$('card').setAttribute('aria-label',d.card);$('uploadLabel').textContent=d.upload;$('fileButton').textContent=d.fileButton;if(!file.files.length&&source!=='youtube')$('filename').textContent=d.filePrompt;$('youtubeUrl').placeholder=d.youtubePlaceholder;$('youtubeUrl').setAttribute('aria-label',d.youtubePlaceholder);$('loadYoutube').textContent=d.load;$('seek').setAttribute('aria-label',d.seek);$('volumeLabel').textContent=d.volume;$('volume').setAttribute('aria-label',d.volume);$('presetLabel').textContent=d.preset;$('songSortLabel').textContent=d.songSort;$('songSort').options[0].textContent=d.sortBpm;$('songSort').options[1].textContent=d.sortName;buildSongList();$('presetPlaceholder').textContent=d.choose;updatePresetPlaceholder();$('fastLabel').textContent='BPM';bpm.setAttribute('aria-label',d.bpmAria);slider.setAttribute('aria-label',d.slider);$('meterLabelText').textContent=d.meter;$('beatUnitLabel').textContent=d.beatUnit;beatUnit.options[0].textContent=d.quarter;beatUnit.options[1].textContent=d.dotted;$('offsetLabel').textContent=d.offset;offset.setAttribute('aria-label',d.offsetAria);$('hint').innerHTML=d.hint;playButton.textContent=running?d.stop:d.play;if(status.dataset.key)setStatus(status.dataset.key);else setStatus('ready');updateMeterDisplay()}
+function buildSongList(){
+ const select=$('bpmPreset'),sortMode=$('songSort').value||'bpm';
+ const selectedKey=select.selectedOptions[0]?.dataset.songKey||'';
+ const ordered=[...songs];
+ if(sortMode==='name'){
+  const collator=new Intl.Collator(locale,{usage:'sort',sensitivity:'base'});
+  ordered.sort(([a,ab],[b,bb])=>collator.compare(songTitles[a]?.[locale]||a,songTitles[b]?.[locale]||b)||ab-bb);
+ }else ordered.sort((a,b)=>a[1]-b[1]);
+ select.replaceChildren();
+ select.append(new Option(tr('choose'),''));
+ for(const [name,value] of ordered){
+  const option=new Option((songTitles[name]?.[locale]||name)+' · '+value+' BPM',String(value));
+  option.dataset.songKey=name;
+  select.append(option);
+ }
+ if(selectedKey){for(const option of select.options){if(option.dataset.songKey===selectedKey){option.selected=true;break}}}
+ updatePresetPlaceholder();
+}
+ function updatePresetPlaceholder(){const select=$('bpmPreset'),placeholder=$('presetPlaceholder'),empty=select.value==='';placeholder.hidden=!empty;select.classList.toggle('is-placeholder',empty)}
+function normalizeBpm(value){const n=Number(value);if(n===0)return 0;return Math.max(30,Math.min(240,Math.round(n||120)))}
+function setBpm(value){const n=normalizeBpm(value);bpm.value=n;slider.value=n;lastBeat=-1}
+function checkSecretRedirect(){
+ if(meter.value!=='2/9'||Number(offset.value)!==43)return;
+ const song=$('bpmPreset').selectedOptions[0]?.dataset.songKey||'';
+ const destination=song==='그것을 우리는 신이라고 불러'?'https://sorekami.tsukuyomi2943.com/':song==='누군가의 심장이 될 수 있다면'?'https://sorekami.tsukuyomi2943.com/1ststory_summary/':'https://www.tsukuyomi2943.com/';
+ window.location.assign(destination);
+}
+function signature(){const parts=meter.value.split('/').map(Number);return{n:parts[0],d:parts[1]}}
+function beatLengthMs(){return 60000/normalizeBpm(bpm.value)*Number(beatUnit.value)}
+function barLengthMs(){const m=signature();return m.n*4/m.d*60000/normalizeBpm(bpm.value)}
+function beatCount(){const m=signature();return Math.max(1,Math.ceil((m.n*4/m.d)/Number(beatUnit.value)-1e-8))}
+function paintBeat(index){Array.from(sequence.children).forEach((el,i)=>el.classList.toggle('active',i===index))}
+function rebuildBeats(){const n=beatCount();sequence.style.setProperty('--beats',n);sequence.innerHTML=Array.from({length:n},(_,i)=>'<span class="mark '+(i===0?'accent':'')+'">'+(meter.value==='2/9'?'???':i+1)+'</span>').join('');updateMeterDisplay();paintBeat(-1);lastBeat=-1}
+function sound(accent){try{audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;osc.type='sine';osc.frequency.setValueAtTime(accent?1050:680,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(accent?.16:.095,now+.004);gain.gain.exponentialRampToValueAtTime(.0001,now+.045);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+.05)}catch(_){}}
+function mediaTime(){return source==='youtube'&&youtubeReady?youtubePlayer.getCurrentTime():track.currentTime}
+function mediaDuration(){return source==='youtube'&&youtubeReady?youtubePlayer.getDuration():track.duration}
+function timeText(seconds){if(!Number.isFinite(seconds)||seconds<0)seconds=0;return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')}
+function updateSeek(){const duration=mediaDuration(),current=mediaTime();if(!Number.isFinite(duration)||duration<=0)return;seek.max=Math.max(1,Math.round(duration*10));seek.value=Math.min(Number(seek.max),Math.round(current*10));$('currentTime').textContent=timeText(current);$('duration').textContent=timeText(duration)}
+function tick(){if(!running)return;if(Number(bpm.value)===0){stopPlayback();setStatus('bpmRequired');return}if(source==='file'&&track.ended){stopPlayback();return}if(source==='youtube'&&youtubeReady&&youtubePlayer.getPlayerState()===0){stopPlayback();return}const elapsed=(mediaTime()-Math.max(0,Number(offset.value)||0))*1000;updateSeek();if(elapsed<0){paintBeat(-1);return}const bar=barLengthMs(),beat=beatLengthMs(),phase=elapsed%bar,index=Math.min(beatCount()-1,Math.floor(phase/beat)),absolute=Math.floor(elapsed/beat);if(absolute!==lastBeat){sound(index===0);lastBeat=absolute}paintBeat(index)}
+function stopPlayback(){running=false;clearInterval(timer);timer=null;if(source==='youtube'&&youtubeReady)youtubePlayer.pauseVideo();else track.pause();playButton.textContent=tr('play');setStatus('ready');paintBeat(-1);lastBeat=-1}
+async function startPlayback(){if(Number(bpm.value)===0){setStatus('bpmRequired');return}if(!source){setStatus('sourceNeeded');return}try{const startAt=Math.max(0,Number(offset.value)||0);if(source==='youtube'){if(!youtubeReady){setStatus('apiLoading');return}youtubePlayer.seekTo(startAt,true);youtubePlayer.playVideo()}else{track.currentTime=Math.min(startAt,Number.isFinite(track.duration)?track.duration:0);await track.play()}audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')await audioContext.resume();running=true;playButton.textContent=tr('stop');setStatus('playing');lastBeat=-1;tick();timer=setInterval(tick,20)}catch(_){setStatus('playError')}}
+function videoId(value){try{const u=new URL(value);if(u.hostname.endsWith('youtu.be'))return u.pathname.split('/').filter(Boolean)[0];if(u.hostname.endsWith('youtube.com')||u.hostname.endsWith('youtube-nocookie.com')){if(u.searchParams.get('v'))return u.searchParams.get('v');const p=u.pathname.split('/').filter(Boolean);if(['embed','shorts','live'].includes(p[0]))return p[1]}}catch(_){}return null}
+function autoSelectPresetFromVideoTitle(){
+ if(source!=='youtube'||!youtubePlayer)return;
+ let videoTitle='';
+ try{videoTitle=youtubePlayer.getVideoData()?.title||''}catch(_){}
+ const title=String(videoTitle).normalize('NFC');
+ const matches=[];let maxOverlap=0;
+ for(const [key,value] of songs){
+  const japaneseTitle=songTitles[key]?.ja;if(!japaneseTitle)continue;
+  const candidate=japaneseTitle.normalize('NFC');
+  if(title.includes(candidate)){matches.push({key,value,length:Array.from(candidate).length});continue}
+  const chars=new Set(Array.from(candidate).filter(char=>/[\p{L}\p{N}]/u.test(char)));
+  let overlap=0;for(const char of chars){if(title.includes(char))overlap++}
+  maxOverlap=Math.max(maxOverlap,overlap);
+ }
+ matches.sort((a,b)=>b.length-a.length);
+ const best=matches[0];
+ if(best){
+  const option=Array.from($('bpmPreset').options).find(item=>item.dataset.songKey===best.key);
+  if(option){option.selected=true;updatePresetPlaceholder();setBpm(best.value);setStatus('videoReadyMatched');checkSecretRedirect()}
+  return;
+ }
+ $('bpmPreset').value='';updatePresetPlaceholder();setBpm(0)
+}function createYouTubePlayer(){if(youtubePlayer)return;youtubePlayer=new YT.Player('youtubePlayer',{width:'100%',height:'100%',videoId:pendingVideoId||undefined,playerVars:{playsinline:1,controls:1,rel:0},events:{onReady:()=>{youtubeReady=true;youtubePlayer.setVolume(Math.round(Number(volume.value)*100));if(pendingVideoId){youtubePlayer.cueVideoById(pendingVideoId);$('filename').textContent=tr('youtubeVideo')+' '+pendingVideoId;pendingVideoId=null;setStatus('videoReady');updateSeek()}},onStateChange:e=>{if(e.data===0)stopPlayback();if(e.data===1){if(!timer){running=true;playButton.textContent=tr('stop');setStatus('playing');timer=setInterval(tick,20)}}if(e.data===2&&running){running=false;clearInterval(timer);timer=null;playButton.textContent=tr('play');setStatus('paused')}if(e.data===5){setStatus('videoReady');updateSeek();autoSelectPresetFromVideoTitle()}},onError:e=>setStatus(e.data===153?(location.protocol==='file:'?'originError':'originError'):e.data===101||e.data===150?'embedError':'youtubeError')}})}
+function loadYouTubeApi(){if(window.YT&&window.YT.Player){createYouTubePlayer();return}if(document.getElementById('yt-api'))return;const s=document.createElement('script');s.id='yt-api';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=createYouTubePlayer}
+async function analyzeFile(fileObject){try{const ctx=new(window.AudioContext||window.webkitAudioContext)(),buffer=await ctx.decodeAudioData(await fileObject.arrayBuffer()),channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i)),hop=Math.max(1,Math.floor(buffer.sampleRate*.05));let peak=0,first=0;for(let i=0;i<buffer.length;i+=hop){let sum=0,count=0;for(const ch of channels){const end=Math.min(i+hop,ch.length);for(let j=i;j<end;j+=8){sum+=ch[j]*ch[j];count++}}const rms=Math.sqrt(sum/Math.max(1,count));peak=Math.max(peak,rms)}const threshold=Math.max(.002,peak*.035);for(let i=0;i<buffer.length;i+=hop){let sum=0,count=0;for(const ch of channels){const end=Math.min(i+hop,ch.length);for(let j=i;j<end;j+=8){sum+=ch[j]*ch[j];count++}}if(Math.sqrt(sum/Math.max(1,count))>=threshold){first=i;break}}offset.value=(first/buffer.sampleRate).toFixed(1);const estimate=estimateBpm(buffer);if(estimate)setBpm(estimate);await ctx.close();setStatus(estimate?'startFound':'startNoBpm',{offset:offset.value,bpm:estimate||''})}catch(_){offset.value='0';setStatus('analysisError')}}
+function estimateBpm(buffer){const sr=buffer.sampleRate,hop=Math.max(1,Math.floor(sr*.01)),channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i)),energy=[];for(let i=0;i<buffer.length;i+=hop){let sum=0,count=0;for(const ch of channels){const end=Math.min(i+hop,ch.length);for(let j=i;j<end;j+=4){sum+=ch[j]*ch[j];count++}}energy.push(Math.sqrt(sum/Math.max(1,count)))}const smooth=energy.map((_,i)=>{let sum=0,n=0;for(let j=Math.max(0,i-2);j<=Math.min(energy.length-1,i+2);j++){sum+=energy[j];n++}return sum/n});const onset=smooth.map((v,i)=>Math.max(0,v-(smooth[i-1]||v)));let bestLag=0,best=-1;const min=Math.floor(60/240/(hop/sr)),max=Math.ceil(60/50/(hop/sr));for(let lag=min;lag<=Math.min(max,onset.length/2);lag++){let score=0,n=0;for(let i=lag;i<onset.length;i++){score+=onset[i]*onset[i-lag];n++}score/=Math.max(1,n);if(score>best){best=score;bestLag=lag}}if(!bestLag)return null;let value=Math.round(60/(bestLag*hop/sr));while(value<70)value*=2;while(value>180)value/=2;return Math.max(30,Math.min(240,Math.round(value)))}
+file.addEventListener('change',async()=>{const f=file.files&&file.files[0];if(!f)return;stopPlayback();source='file';youtubeWrap.hidden=true;audioTools.hidden=false;track.pause();track.src=objectUrl||'';if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);track.src=objectUrl;track.volume=Number(volume.value);track.load();$('filename').textContent=f.name;setStatus('analyzing');await analyzeFile(f)});
+$('loadYoutube').addEventListener('click',()=>{const id=videoId($('youtubeUrl').value.trim());if(!id){setStatus('badLink');return}stopPlayback();source='youtube';track.pause();youtubeWrap.hidden=false;audioTools.hidden=false;pendingVideoId=id;if(youtubeReady&&youtubePlayer){setStatus('videoLoading');youtubePlayer.cueVideoById(id);pendingVideoId=null;return}$('filename').textContent=tr('youtubeVideo')+' '+id;setStatus('apiLoading');loadYouTubeApi()});
+playButton.addEventListener('click',()=>running?stopPlayback():startPlayback());
+track.addEventListener('loadedmetadata',updateSeek);track.addEventListener('timeupdate',updateSeek);track.addEventListener('ended',stopPlayback);
+seek.addEventListener('input',()=>{const t=Number(seek.value)/10;if(source==='youtube'&&youtubeReady)youtubePlayer.seekTo(t,true);if(source==='file')track.currentTime=t;lastBeat=-1;if(running)tick()});
+volume.addEventListener('input',()=>{if(source==='youtube'&&youtubeReady)youtubePlayer.setVolume(Math.round(Number(volume.value)*100));else track.volume=Number(volume.value);$('volumeValue').textContent=Math.round(Number(volume.value)*100)+'%'});
+bpm.addEventListener('change',()=>setBpm(bpm.value));bpm.addEventListener('input',()=>{if(bpm.value)slider.value=normalizeBpm(bpm.value)});slider.addEventListener('input',()=>setBpm(slider.value));
+meter.addEventListener('change',()=>{rebuildBeats();checkSecretRedirect()});offset.addEventListener('input',checkSecretRedirect);offset.addEventListener('change',checkSecretRedirect);beatUnit.addEventListener('change',rebuildBeats);
+$('songSort').addEventListener('change',buildSongList);$('bpmPreset').addEventListener('change',e=>{updatePresetPlaceholder();if(e.target.value)setBpm(e.target.value);checkSecretRedirect()});
+$('guideOpen').addEventListener('click',()=>{$('guideModal').hidden=false;$('guideClose').focus()});
+$('guideClose').addEventListener('click',()=>{$('guideModal').hidden=true;$('guideOpen').focus()});
+ui.addEventListener('change',()=>applyLanguage(ui.value));
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!['INPUT','BUTTON','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();running?stopPlayback():startPlayback()}});
+track.volume=Number(volume.value);buildSongList();applyLanguage(getDefaultLanguage());rebuildBeats();
+})();
+</script>
+</body>
+</html>
